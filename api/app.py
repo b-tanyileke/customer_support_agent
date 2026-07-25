@@ -121,6 +121,10 @@ async def chat_completions(request: ChatCompletionRequest) -> Dict[str, Any]:
             "intent": agent_response["intent"],
             "sources": agent_response["sources"],
             "escalated": agent_response["escalated"],
+            "decision": agent_response.get("decision"),
+            "decision_reason": agent_response.get("decision_reason"),
+            "retrieval_confidence": agent_response.get("retrieval_confidence"),
+            "risk_signals": agent_response.get("risk_signals", []),
         },
     }
 
