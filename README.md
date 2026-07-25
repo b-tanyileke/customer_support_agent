@@ -15,6 +15,8 @@ evaluation utilities, and Docker support.
   Greeting, and Escalate.
 - Rule-based classifier fallback so demos remain usable if the classifier LLM is
   temporarily unavailable.
+- Orchestrator-lite decision layer that uses retrieval confidence and simple
+  risk signals to choose between automatic resolution and human escalation.
 - Retrieval-augmented generation using cleaned support documents, normalized
   sentence-transformer embeddings, and FAISS.
 - Configurable LLM provider: Ollama, OpenAI, or Gemini.
@@ -35,6 +37,7 @@ User query
   -> FastAPI
   -> Greeting / intent handling
   -> FAISS retrieval
+  -> Orchestrator-lite decision
   -> Grounded LLM response
   -> Answer with intent, sources, and escalation status
 ```
@@ -46,6 +49,7 @@ ai_support_agent/
 |-- agent/
 |   |-- intent_classifier.py
 |   |-- llm_client.py
+|   |-- orchestrator.py
 |   |-- prompts.py
 |   |-- retriever.py
 |   `-- support_agent.py
@@ -149,7 +153,8 @@ python ingest/embed_store.py
 ```
 
 The ingestion step reads text with encoding fallbacks, cleans common copied-text
-artifacts, and stores chunk metadata such as source document and chunk id.
+artifacts, and stores chunk metadata such as source document, source type,
+department, and chunk id.
 
 ## Run Locally
 
@@ -189,7 +194,7 @@ streamlit run ui/streamlit_app.py
 ```
 
 The UI calls the `/query` endpoint and displays the answer, detected intent,
-escalation status, and retrieved source documents.
+routing decision, escalation status, and retrieved source documents.
 
 ## Run with Docker
 

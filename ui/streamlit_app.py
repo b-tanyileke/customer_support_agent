@@ -129,6 +129,10 @@ def add_assistant_message(data: dict) -> None:
             "intent": data.get("intent", "unknown"),
             "sources": data.get("sources", []),
             "escalated": data.get("escalated", False),
+            "decision": data.get("decision", "unknown"),
+            "decision_reason": data.get("decision_reason", ""),
+            "retrieval_confidence": data.get("retrieval_confidence"),
+            "risk_signals": data.get("risk_signals", []),
         }
     )
 
@@ -136,6 +140,7 @@ def add_assistant_message(data: dict) -> None:
 def render_assistant_metadata(message: dict) -> None:
     """Render the metadata for an assistant message."""
     intent = message.get("intent", "unknown")
+    decision = message.get("decision", "unknown")
     escalated = message.get("escalated", False)
     sources = message.get("sources", [])
     status_class = "warn" if escalated else "ok"
@@ -145,6 +150,7 @@ def render_assistant_metadata(message: dict) -> None:
         f"""
         <div class="status-row">
             <span class="chip">Intent: {intent}</span>
+            <span class="chip">Decision: {decision}</span>
             <span class="chip {status_class}">{status_text}</span>
             <span class="chip">{len(sources)} source(s)</span>
         </div>
@@ -157,10 +163,29 @@ def render_assistant_metadata(message: dict) -> None:
             for source in sources:
                 score = source.get("score")
                 score_text = f" - similarity {score:.2f}" if isinstance(score, float) else ""
+                label = " | ".join(
+                    part
+                    for part in [
+                        source.get("source_type"),
+                        source.get("department"),
+                    ]
+                    if part
+                )
+                label_text = f" ({label})" if label else ""
                 st.markdown(
-                    f"<p class=\"source-line\">{source.get('source', 'unknown')}{score_text}</p>",
+                    f"<p class=\"source-line\">{source.get('source', 'unknown')}{label_text}{score_text}</p>",
                     unsafe_allow_html=True,
                 )
+
+    if message.get("decision_reason"):
+        with st.expander("Routing details"):
+            st.write(message["decision_reason"])
+            confidence = message.get("retrieval_confidence")
+            if isinstance(confidence, float):
+                st.caption(f"Retrieval confidence: {confidence:.2f}")
+            risk_signals = message.get("risk_signals") or []
+            if risk_signals:
+                st.caption("Risk signals: " + ", ".join(risk_signals))
 
 
 def render_message(message: dict) -> None:
@@ -182,6 +207,8 @@ if "messages" not in st.session_state:
             "intent": "Greeting",
             "sources": [],
             "escalated": False,
+            "decision": "resolve",
+            "decision_reason": "Greeting handled directly.",
         }
     ]
 
@@ -250,6 +277,8 @@ if question_to_send:
                     "intent": "Error",
                     "sources": [],
                     "escalated": True,
+                    "decision": "escalate",
+                    "decision_reason": "API request failed.",
                 }
 
         st.markdown(answer["response"])
@@ -259,6 +288,10 @@ if question_to_send:
             "intent": answer.get("intent", "unknown"),
             "sources": answer.get("sources", []),
             "escalated": answer.get("escalated", False),
+            "decision": answer.get("decision", "unknown"),
+            "decision_reason": answer.get("decision_reason", ""),
+            "retrieval_confidence": answer.get("retrieval_confidence"),
+            "risk_signals": answer.get("risk_signals", []),
         }
         render_assistant_metadata(assistant_message)
 

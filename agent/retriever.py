@@ -20,6 +20,26 @@ from config import (
 )
 
 
+SOURCE_METADATA = {
+    "billing_policy.txt": {
+        "department": "Billing & Payments",
+        "source_type": "Policy",
+    },
+    "device_troubleshooting.txt": {
+        "department": "Technical Support",
+        "source_type": "Troubleshooting Guide",
+    },
+    "product_catalog.txt": {
+        "department": "Products",
+        "source_type": "Product Catalog",
+    },
+    "service_term.txt": {
+        "department": "Service Terms",
+        "source_type": "Service Terms",
+    },
+}
+
+
 class RetrievalError(RuntimeError):
     """Raised when the vector index or metadata cannot be loaded."""
 
@@ -79,12 +99,22 @@ def retrieve(query: str, top_k: int = RETRIEVAL_TOP_K):
             continue
 
         item = metadata[index_id]
+        source = item.get("source", "unknown")
+        source_metadata = SOURCE_METADATA.get(
+            source,
+            {
+                "department": item.get("department", "General Support"),
+                "source_type": item.get("source_type", "Document"),
+            },
+        )
         results.append(
             {
                 "text": item["text"],
-                "source": item.get("source", "unknown"),
+                "source": source,
                 "document": item.get("document", "Unknown"),
                 "chunk_id": item.get("chunk_id"),
+                "department": item.get("department", source_metadata["department"]),
+                "source_type": item.get("source_type", source_metadata["source_type"]),
                 "score": float(score),
             }
         )
