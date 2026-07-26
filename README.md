@@ -17,6 +17,8 @@ evaluation utilities, and Docker support.
   temporarily unavailable.
 - Orchestrator-lite decision layer that uses retrieval confidence and simple
   risk signals to choose between automatic resolution and human escalation.
+- Structured escalation handoff with department routing, case reference, and
+  expected response window.
 - Retrieval-augmented generation using cleaned support documents, normalized
   sentence-transformer embeddings, and FAISS.
 - Configurable LLM provider: Ollama, OpenAI, or Gemini.
@@ -38,7 +40,7 @@ User query
   -> Greeting / intent handling
   -> FAISS retrieval
   -> Orchestrator-lite decision
-  -> Grounded LLM response
+  -> Grounded LLM response or structured escalation handoff
   -> Answer with intent, sources, and escalation status
 ```
 
@@ -47,6 +49,7 @@ User query
 ```text
 ai_support_agent/
 |-- agent/
+|   |-- escalation.py
 |   |-- intent_classifier.py
 |   |-- llm_client.py
 |   |-- orchestrator.py

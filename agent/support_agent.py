@@ -5,16 +5,11 @@ and language model generation to provide answers to user questions.
 """
 
 from agent.intent_classifier import classify_intent
+from agent.escalation import build_escalation_payload
 from agent.llm_client import LLMError, generate
 from agent.orchestrator import decide
 from agent.prompts import SUPPORT_PROMPT
 from agent.retriever import RetrievalError, retrieve
-
-
-ESCALATION_MESSAGE = (
-    "This issue may require a human support agent. "
-    "Please contact customer support for further assistance."
-)
 
 
 def handle_query(query: str) -> dict:
@@ -47,13 +42,18 @@ def handle_query(query: str) -> dict:
     intent = classify_intent(query)
 
     if intent == "Escalate":
+        escalation = build_escalation_payload(
+            query=query,
+            sources=[],
+        )
         return {
-            "response": ESCALATION_MESSAGE,
+            "response": escalation["response"],
             "intent": intent,
             "sources": [],
             "escalated": True,
             "decision": "escalate",
             "decision_reason": "Intent classifier selected escalation.",
+            **_escalation_metadata(escalation),
         }
 
     try:
@@ -85,12 +85,17 @@ def handle_query(query: str) -> dict:
     sources = _dedupe_sources(retrieved_chunks)
 
     if decision.escalated:
+        escalation = build_escalation_payload(
+            query=query,
+            sources=sources,
+        )
         return {
-            "response": _build_escalation_message(decision.reason, sources),
+            "response": escalation["response"],
             "intent": intent,
             "sources": sources,
             "escalated": True,
             **decision.to_dict(),
+            **_escalation_metadata(escalation),
         }
 
     context = "\n\n".join(
@@ -159,16 +164,14 @@ def _is_greeting(query: str) -> bool:
     return normalized in {"hi", "hello", "hey", "good morning", "good afternoon", "good evening"}
 
 
-def _build_escalation_message(reason: str, sources: list[dict]) -> str:
-    department = _best_department(sources)
-    return (
-        f"This issue may require a human support agent. {reason}\n\n"
-        f"I have routed this to the {department} team for review. "
-        "Please contact customer support for further assistance."
-    )
-
-
-def _best_department(sources: list[dict]) -> str:
-    if not sources:
-        return "Customer Support"
-    return sources[0].get("department") or "Customer Support"
+def _escalation_metadata(escalation: dict) -> dict:
+    """
+    Return only the structured escalation fields that should travel with API/UI responses.
+    """
+    return {
+        "case_reference": escalation["case_reference"],
+        "escalation_department": escalation["escalation_department"],
+        "response_window": escalation["response_window"],
+        "contact_channel": escalation["contact_channel"],
+        "customer_visible_reason": escalation["customer_visible_reason"],
+    }

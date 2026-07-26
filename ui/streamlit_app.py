@@ -133,6 +133,9 @@ def add_assistant_message(data: dict) -> None:
             "decision_reason": data.get("decision_reason", ""),
             "retrieval_confidence": data.get("retrieval_confidence"),
             "risk_signals": data.get("risk_signals", []),
+            "case_reference": data.get("case_reference"),
+            "escalation_department": data.get("escalation_department"),
+            "response_window": data.get("response_window"),
         }
     )
 
@@ -186,6 +189,12 @@ def render_assistant_metadata(message: dict) -> None:
             risk_signals = message.get("risk_signals") or []
             if risk_signals:
                 st.caption("Risk signals: " + ", ".join(risk_signals))
+            if message.get("case_reference"):
+                st.caption(f"Case reference: {message['case_reference']}")
+            if message.get("escalation_department"):
+                st.caption(f"Escalation department: {message['escalation_department']}")
+            if message.get("response_window"):
+                st.caption(f"Response window: {message['response_window']}")
 
 
 def render_message(message: dict) -> None:
@@ -292,6 +301,9 @@ if question_to_send:
             "decision_reason": answer.get("decision_reason", ""),
             "retrieval_confidence": answer.get("retrieval_confidence"),
             "risk_signals": answer.get("risk_signals", []),
+            "case_reference": answer.get("case_reference"),
+            "escalation_department": answer.get("escalation_department"),
+            "response_window": answer.get("response_window"),
         }
         render_assistant_metadata(assistant_message)
 
