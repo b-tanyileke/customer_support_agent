@@ -30,8 +30,6 @@ def build_escalation_payload(
     query:
         Original customer message. It is used only to create a short, non-secret
         case reference.
-    reason:
-        Internal routing reason from the orchestrator-lite decision.
     sources:
         Retrieved source metadata. The top source is used to infer the most
         relevant department.
