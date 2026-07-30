@@ -29,6 +29,7 @@ evaluation utilities, and Docker support.
 - Streamlit chat UI with session history, example prompts, metadata, and source
   display.
 - Evaluation script for intent accuracy and retrieval source hit rate.
+- Lightweight unit tests for orchestrator and escalation logic.
 - Multi-stage Docker build with separate API and UI dependency sets.
 
 ## Architecture
@@ -73,12 +74,16 @@ ai_support_agent/
 |   `-- embed_store.py
 |-- ui/
 |   `-- streamlit_app.py
+|-- tests/
+|   |-- test_escalation.py
+|   `-- test_orchestrator.py
 |-- config.py
 |-- .env.example
 |-- Dockerfile
 |-- docker-compose.yml
 |-- requirements.txt
 |-- requirements.api.txt
+|-- requirements.dev.txt
 |-- requirements.ui.txt
 `-- README.md
 ```
@@ -103,6 +108,12 @@ For smaller installs, use:
 ```bash
 pip install -r requirements.api.txt
 pip install -r requirements.ui.txt
+```
+
+Install test dependencies when you want to run the lightweight unit tests:
+
+```bash
+pip install -r requirements.dev.txt
 ```
 
 Create local configuration:
@@ -286,6 +297,17 @@ The evaluator reports:
 - Retrieval top-3 source hit rate.
 - Unexpected escalations.
 - Per-question details.
+
+## Tests
+
+Run the deterministic unit tests:
+
+```bash
+pytest
+```
+
+The current tests cover the orchestrator-lite decision rules and structured
+escalation payloads. They do not require Ollama, FAISS, Streamlit, or API keys.
 
 ## Demo
 
